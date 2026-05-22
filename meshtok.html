@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MeshTok">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="MeshTok – Share videos via Bluetooth Mesh. No internet needed.">
+<title>MeshTok – Home</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "MeshTok",
+  short_name: "MeshTok",
+  description: "Share videos via Bluetooth Mesh",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#000000",
+  theme_color: "#FF5500",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23FF5500'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='white'%3E📡%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+const manifestUrl = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="' + manifestUrl + '">');
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --orange:#FF5500;--orange2:#FF7A00;--black:#000;--dark:#0E0E0E;
+  --card:#161616;--border:#2a2a2a;--white:#FFF;--dim:rgba(255,255,255,0.55);
+  --bt-blue:#00C3FF;--mesh-green:#00FF88;
+  --font-d:'Bebas Neue',sans-serif;--font-b:'Syne',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+html,body{height:100%;background:var(--black);color:var(--white);font-family:var(--font-b);overflow:hidden}
+
+/* PHONE SHELL */
+.phone-shell{width:100%;max-width:420px;height:100svh;max-height:900px;margin:0 auto;position:relative;overflow:hidden;background:var(--black);display:flex;flex-direction:column}
+@media(min-height:901px){body{display:flex;align-items:center;justify-content:center;background:#050505}.phone-shell{border-radius:44px;box-shadow:0 0 0 1px #222,0 40px 80px rgba(0,0,0,0.8),0 0 60px rgba(255,85,0,0.05)}}
+
+/* TOP NAV */
+.top-nav{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px;flex-shrink:0;z-index:50;background:linear-gradient(to bottom,var(--black) 60%,transparent);position:relative}
+.nav-tabs{display:flex;gap:20px;align-items:center}
+.nav-tab{font-family:var(--font-b);font-size:15px;font-weight:600;color:var(--dim);cursor:pointer;padding:4px 0;position:relative;transition:color 0.2s;user-select:none;text-decoration:none}
+.nav-tab.active{color:var(--white);font-weight:800}
+.nav-tab.active::after{content:'';position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--white);border-radius:2px}
+.nav-tab .badge{position:absolute;top:-6px;right:-12px;background:var(--orange);color:var(--white);font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px;min-width:18px;text-align:center}
+.nav-search{width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* MESH BANNER */
+.mesh-banner{display:flex;align-items:center;gap:10px;padding:7px 16px;background:linear-gradient(90deg,rgba(0,195,255,0.12),rgba(255,85,0,0.08));border-top:1px solid rgba(0,195,255,0.2);border-bottom:1px solid rgba(0,195,255,0.15);flex-shrink:0;z-index:50;cursor:pointer;position:relative;overflow:hidden;transition:all 0.3s}
+.mesh-banner.bt-off{background:linear-gradient(90deg,rgba(255,85,0,0.1),rgba(80,0,0,0.08));border-color:rgba(255,85,0,0.25)}
+.mesh-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,195,255,0.06),transparent);animation:shimmer 2.5s linear infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.bt-icon{width:28px;height:28px;background:rgba(0,195,255,0.15);border:1px solid rgba(0,195,255,0.4);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:btRing 2s ease-in-out infinite}
+.bt-icon.off{background:rgba(255,85,0,0.12);border-color:rgba(255,85,0,0.35);animation:none}
+@keyframes btRing{0%,100%{box-shadow:0 0 0 0 rgba(0,195,255,0.4)}50%{box-shadow:0 0 0 6px rgba(0,195,255,0)}}
+.mesh-banner-text{flex:1;min-width:0}
+.mesh-banner-title{font-size:11px;font-weight:700;color:var(--bt-blue);letter-spacing:0.05em}
+.mesh-banner-title.off{color:var(--orange)}
+.mesh-banner-sub{font-family:var(--font-m);font-size:9px;color:rgba(255,255,255,0.5);margin-top:1px}
+.mesh-nodes{display:flex;gap:4px;align-items:center}
+.mesh-node{width:6px;height:6px;border-radius:50%;background:var(--bt-blue);animation:nodeFlash 1.5s ease-in-out infinite}
+.mesh-node:nth-child(2){animation-delay:0.3s;background:var(--orange)}
+.mesh-node:nth-child(3){animation-delay:0.6s}
+.mesh-node:nth-child(4){animation-delay:0.9s;background:var(--mesh-green)}
+@keyframes nodeFlash{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
+.mesh-count{font-family:var(--font-m);font-size:10px;color:var(--bt-blue);font-weight:600;flex-shrink:0}
+
+/* FEED */
+.feed-area{flex:1;position:relative;overflow:hidden}
+.video-card{position:absolute;inset:0;background:var(--dark);display:flex;flex-direction:column;transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),opacity 0.35s}
+.video-card.hidden-top{transform:translateY(-100%);opacity:0;pointer-events:none}
+.video-card.active{transform:translateY(0);opacity:1;z-index:2}
+.video-card.hidden-bottom{transform:translateY(100%);opacity:0;pointer-events:none}
+.video-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.video-gradient-0{background:linear-gradient(160deg,#1a0a00 0%,#3d1500 40%,#1c0800 70%,#000 100%)}
+.video-gradient-1{background:linear-gradient(160deg,#000d1a 0%,#002040 40%,#001428 70%,#000 100%)}
+.video-gradient-2{background:linear-gradient(160deg,#0d1400 0%,#1a2800 40%,#0a1400 70%,#000 100%)}
+.video-placeholder{font-family:var(--font-d);font-size:80px;opacity:0.07;letter-spacing:0.1em;text-align:center;line-height:1;user-select:none}
+.mesh-video-tag{position:absolute;top:14px;left:14px;background:rgba(0,195,255,0.18);border:1px solid rgba(0,195,255,0.45);backdrop-filter:blur(8px);padding:4px 10px;border-radius:20px;font-family:var(--font-m);font-size:9px;color:var(--bt-blue);letter-spacing:0.1em;display:flex;align-items:center;gap:5px;z-index:5}
+.mesh-video-tag .dot{width:5px;height:5px;border-radius:50%;background:var(--bt-blue);animation:nodeFlash 1s ease-in-out infinite}
+.video-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(255,255,255,0.15);z-index:10}
+.video-progress-bar{height:100%;background:var(--orange);border-radius:1px;animation:videoProgress 12s linear infinite}
+@keyframes videoProgress{0%{width:0%}100%{width:100%}}
+
+/* SIDEBAR */
+.sidebar{position:absolute;right:10px;bottom:clamp(80px,15vw,120px);display:flex;flex-direction:column;align-items:center;gap:18px;z-index:10}
+.avatar-wrap{width:48px;height:48px;border-radius:50%;position:relative;margin-bottom:4px}
+.avatar{width:48px;height:48px;border-radius:50%;border:2px solid var(--white);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;cursor:pointer;transition:transform 0.2s}
+.avatar:active{transform:scale(0.9)}
+.follow-btn{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:20px;height:20px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;line-height:1;color:white;cursor:pointer;box-shadow:0 2px 8px rgba(255,85,0,0.6)}
+.action-btn{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.action-btn:active .action-icon{transform:scale(0.85)}
+.action-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;transition:transform 0.15s}
+.action-icon svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))}
+.action-count{font-family:var(--font-b);font-size:12px;font-weight:600;color:var(--white);text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+.action-btn.liked .heart-icon{fill:var(--orange)!important;stroke:var(--orange)!important}
+.action-btn.bt-share .action-icon{background:rgba(0,195,255,0.12);border-radius:50%;border:1px solid rgba(0,195,255,0.35);animation:btRing 2s ease-in-out infinite}
+.music-disc{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--card),#333);border:2px solid #444;display:flex;align-items:center;justify-content:center;animation:spin 4s linear infinite;position:relative;cursor:pointer}
+.music-disc::after{content:'';position:absolute;width:10px;height:10px;background:var(--black);border-radius:50%;border:2px solid #555}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* VIDEO INFO */
+.video-info{position:absolute;bottom:0;left:0;right:70px;padding:clamp(12px,3vw,20px) 14px clamp(14px,3vw,20px);z-index:10;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,transparent 100%)}
+.creator-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.creator-name{font-size:15px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,0.8);cursor:pointer;text-decoration:none;color:var(--white)}
+.creator-name:hover{text-decoration:underline}
+.creator-verified{width:16px;height:16px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px}
+.proximity-badge{display:flex;align-items:center;gap:4px;background:rgba(0,195,255,0.15);border:1px solid rgba(0,195,255,0.3);border-radius:12px;padding:2px 8px;font-family:var(--font-m);font-size:9px;color:var(--bt-blue);margin-left:auto}
+.proximity-badge .dot{width:4px;height:4px;border-radius:50%;background:var(--bt-blue);animation:nodeFlash 1s infinite}
+.video-caption{font-size:13px;line-height:1.5;color:rgba(255,255,255,0.9);text-shadow:0 1px 4px rgba(0,0,0,0.8);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video-hashtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hashtag{font-size:13px;font-weight:700;color:var(--white);text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+.music-row{display:flex;align-items:center;gap:6px}
+.music-scroll{font-size:12px;color:rgba(255,255,255,0.75);overflow:hidden;white-space:nowrap;flex:1}
+.music-scroll span{display:inline-block;animation:musicScroll 8s linear infinite}
+@keyframes musicScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;align-items:center;justify-content:space-around;padding:clamp(8px,2vw,14px) 0 clamp(14px,3vw,22px);background:var(--black);border-top:1px solid rgba(255,255,255,0.06);flex-shrink:0;z-index:50}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;user-select:none;padding:4px 10px;border-radius:12px;transition:background 0.2s}
+.nav-item:active{background:rgba(255,85,0,0.1)}
+.nav-item svg{opacity:0.6;transition:opacity 0.2s}
+.nav-item.active svg{opacity:1}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,0.5)}
+.nav-item.active .nav-label{color:var(--white)}
+.upload-btn{width:44px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--orange),var(--orange2));border:3px solid var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 12px rgba(255,85,0,0.5);transition:transform 0.15s}
+.upload-btn:active{transform:scale(0.92)}
+
+/* ===== MODALS ===== */
+.modal-overlay{position:absolute;inset:0;z-index:200;display:flex;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity 0.3s}
+.modal-overlay.show{pointer-events:all;opacity:1}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px)}
+.modal-sheet{position:relative;width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:0 0 clamp(16px,4vw,32px);z-index:1;transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);max-height:85%;overflow-y:auto}
+.modal-overlay.show .modal-sheet{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:#444;border-radius:2px;margin:12px auto 20px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:0 20px 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.modal-title{font-family:var(--font-d);font-size:24px;letter-spacing:0.05em;display:flex;align-items:center;gap:10px}
+.modal-title .bt-dot{width:10px;height:10px;border-radius:50%;background:var(--bt-blue);animation:nodeFlash 1s infinite}
+.modal-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0}
+
+/* BT MODAL */
+.nearby-list{padding:0 16px;display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.nearby-user{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(0,195,255,0.1);cursor:pointer;transition:all 0.2s}
+.nearby-user:hover{border-color:rgba(0,195,255,0.35);background:rgba(0,195,255,0.05)}
+.nearby-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#222,#333);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;position:relative}
+.online-dot{position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--mesh-green);border:2px solid var(--card)}
+.nearby-info{flex:1;min-width:0}
+.nearby-name{font-size:14px;font-weight:700}
+.nearby-dist{font-family:var(--font-m);font-size:10px;color:var(--bt-blue);margin-top:2px}
+.nearby-share-btn{background:rgba(0,195,255,0.12);border:1px solid rgba(0,195,255,0.35);color:var(--bt-blue);font-family:var(--font-m);font-size:10px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer;letter-spacing:0.06em;transition:all 0.2s;white-space:nowrap}
+
+.transfer-card{margin:0 16px 12px;padding:14px;background:rgba(0,195,255,0.06);border:1px solid rgba(0,195,255,0.2);border-radius:14px}
+.transfer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.transfer-label{font-family:var(--font-m);font-size:10px;color:var(--bt-blue);text-transform:uppercase;letter-spacing:0.12em}
+.transfer-speed{font-family:var(--font-m);font-size:10px;color:var(--mesh-green)}
+.transfer-bar{height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.transfer-fill{height:100%;background:linear-gradient(90deg,var(--bt-blue),var(--mesh-green));border-radius:2px;animation:transferAnim 3s ease-in-out infinite alternate}
+@keyframes transferAnim{0%{width:35%}100%{width:88%}}
+.transfer-info{display:flex;justify-content:space-between;font-family:var(--font-m);font-size:9px;color:rgba(255,255,255,0.4)}
+
+.mesh-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px;margin-bottom:20px}
+.mesh-stat{background:rgba(255,255,255,0.04);border-radius:10px;padding:12px 8px;text-align:center}
+.mesh-stat-num{font-family:var(--font-d);font-size:24px;color:var(--orange)}
+.mesh-stat-label{font-family:var(--font-m);font-size:9px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.1em;margin-top:2px}
+
+.feature-pills{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.pill{font-family:var(--font-m);font-size:10px;padding:6px 12px;border-radius:20px;cursor:pointer;transition:all 0.2s;letter-spacing:0.06em}
+.pill-bt{background:rgba(0,195,255,0.1);border:1px solid rgba(0,195,255,0.3);color:var(--bt-blue)}
+.pill-orange{background:rgba(255,85,0,0.1);border:1px solid rgba(255,85,0,0.3);color:var(--orange)}
+.pill-green{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:var(--mesh-green)}
+.pill:active{transform:scale(0.95)}
+
+/* BT Permission prompt */
+.bt-prompt-box{margin:0 16px 16px;padding:16px;background:linear-gradient(135deg,rgba(0,195,255,0.08),rgba(255,85,0,0.06));border:1px solid rgba(0,195,255,0.25);border-radius:16px;text-align:center}
+.bt-prompt-title{font-family:var(--font-d);font-size:20px;letter-spacing:0.05em;margin-bottom:6px}
+.bt-prompt-sub{font-family:var(--font-m);font-size:10px;color:rgba(255,255,255,0.5);margin-bottom:14px;line-height:1.5}
+.bt-prompt-btn{background:linear-gradient(135deg,var(--bt-blue),#0088cc);color:#000;font-family:var(--font-b);font-size:13px;font-weight:800;padding:12px 24px;border-radius:24px;cursor:pointer;border:none;letter-spacing:0.05em;width:100%;transition:transform 0.15s;box-shadow:0 4px 16px rgba(0,195,255,0.4)}
+.bt-prompt-btn:active{transform:scale(0.97)}
+.bt-status-box{margin:0 16px 16px;padding:12px 16px;border-radius:12px;font-family:var(--font-m);font-size:10px;display:flex;align-items:center;gap:8px}
+.bt-status-box.scanning{background:rgba(0,195,255,0.08);border:1px solid rgba(0,195,255,0.25);color:var(--bt-blue)}
+.bt-status-box.error{background:rgba(255,85,0,0.08);border:1px solid rgba(255,85,0,0.25);color:var(--orange)}
+.bt-status-box.success{background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.25);color:var(--mesh-green)}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;animation:nodeFlash 1s infinite}
+
+/* ===== CREATOR PROFILE MODAL ===== */
+.profile-modal-overlay{position:absolute;inset:0;z-index:250;display:flex;align-items:flex-end;pointer-events:none;opacity:0;transition:opacity 0.3s}
+.profile-modal-overlay.show{pointer-events:all;opacity:1}
+.profile-sheet{position:relative;width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:0 0 clamp(16px,4vw,32px);z-index:1;transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);max-height:90%;overflow-y:auto}
+.profile-modal-overlay.show .profile-sheet{transform:translateY(0)}
+
+.profile-cover{height:120px;position:relative;overflow:hidden;flex-shrink:0}
+.profile-cover-bg{position:absolute;inset:0}
+.profile-cover-gradient-0{background:linear-gradient(160deg,#3d1500,#1a0a00)}
+.profile-cover-gradient-1{background:linear-gradient(160deg,#002040,#000d1a)}
+.profile-cover-gradient-2{background:linear-gradient(160deg,#1a2800,#0d1400)}
+
+.profile-cover-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.3)}
+.profile-close-btn{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;z-index:2}
+
+.profile-main{padding:0 16px}
+.profile-avatar-row{display:flex;align-items:flex-end;gap:12px;margin-top:-28px;margin-bottom:12px}
+.profile-big-avatar{width:72px;height:72px;border-radius:50%;border:3px solid var(--card);background:linear-gradient(135deg,var(--orange),#ff2d00);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.5)}
+.profile-follow-btn{margin-left:auto;background:var(--orange);color:white;font-family:var(--font-b);font-size:13px;font-weight:800;padding:10px 24px;border-radius:24px;cursor:pointer;border:none;box-shadow:0 4px 12px rgba(255,85,0,0.4);transition:all 0.2s;margin-bottom:4px}
+.profile-follow-btn.following{background:transparent;border:2px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.7)}
+.profile-follow-btn:active{transform:scale(0.95)}
+
+.profile-name{font-size:20px;font-weight:800;margin-bottom:2px}
+.profile-handle{font-family:var(--font-m);font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px}
+.profile-bio{font-size:13px;line-height:1.5;color:rgba(255,255,255,0.8);margin-bottom:12px}
+.profile-mesh-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(0,195,255,0.12);border:1px solid rgba(0,195,255,0.3);border-radius:12px;padding:4px 10px;font-family:var(--font-m);font-size:9px;color:var(--bt-blue);margin-bottom:12px}
+.profile-mesh-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--bt-blue);animation:nodeFlash 1s infinite}
+
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.profile-stat{background:rgba(255,255,255,0.03);padding:12px 8px;text-align:center}
+.profile-stat-num{font-family:var(--font-d);font-size:22px;color:var(--white)}
+.profile-stat-label{font-family:var(--font-m);font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-top:2px}
+
+.profile-section-title{font-family:var(--font-m);font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:10px}
+.profile-videos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:16px}
+.profile-video-thumb{aspect-ratio:9/16;border-radius:6px;overflow:hidden;cursor:pointer;position:relative}
+.profile-video-thumb-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px}
+.profile-video-views{position:absolute;bottom:4px;left:4px;font-family:var(--font-m);font-size:8px;color:white;text-shadow:0 1px 3px rgba(0,0,0,0.8)}
+
+.profile-actions-row{display:flex;gap:8px;margin-bottom:16px}
+.profile-action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;font-family:var(--font-b);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s}
+.profile-action-btn:active{transform:scale(0.97)}
+.pab-mesh{background:rgba(0,195,255,0.12);border:1px solid rgba(0,195,255,0.3);color:var(--bt-blue)}
+.pab-share{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)}
+
+/* TOAST */
+.toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(0,195,255,0.15);border:1px solid rgba(0,195,255,0.4);backdrop-filter:blur(10px);padding:10px 18px;border-radius:24px;font-family:var(--font-m);font-size:11px;color:var(--bt-blue);white-space:nowrap;z-index:400;opacity:0;transition:all 0.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* NEARBY INDICATOR */
+.nearby-indicator{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--bt-blue),var(--orange));z-index:60;display:none}
+.nearby-indicator.active{display:block}
+
+/* Double-tap heart */
+.double-tap-heart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;pointer-events:none;opacity:0}
+.dth-icon{font-size:80px;filter:drop-shadow(0 0 20px rgba(255,85,0,0.8));transform:scale(0)}
+.double-tap-heart.show .dth-icon{animation:heartPop 0.6s ease forwards}
+@keyframes heartPop{0%{transform:scale(0);opacity:1}50%{transform:scale(1.3);opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* PWA Install banner */
+.install-banner{position:absolute;top:0;left:0;right:0;z-index:300;background:linear-gradient(90deg,rgba(255,85,0,0.95),rgba(255,122,0,0.95));backdrop-filter:blur(10px);padding:10px 16px;display:flex;align-items:center;gap:10px;transform:translateY(-100%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1)}
+.install-banner.show{transform:translateY(0)}
+.install-banner-text{flex:1;font-size:12px;font-weight:700;line-height:1.3}
+.install-banner-sub{font-size:10px;font-weight:400;opacity:0.85}
+.install-btn{background:white;color:var(--orange);font-family:var(--font-b);font-size:11px;font-weight:800;padding:7px 14px;border-radius:16px;cursor:pointer;border:none;flex-shrink:0;white-space:nowrap}
+.install-dismiss{font-size:18px;opacity:0.7;cursor:pointer;flex-shrink:0}
+
+/* Swipe hint */
+.swipe-hint{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:8;pointer-events:none;animation:hintFade 3s ease 1s forwards;opacity:0}
+@keyframes hintFade{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.swipe-arrow{font-size:18px;animation:swipeBounce 1.2s ease-in-out infinite}
+@keyframes swipeBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.swipe-text{font-family:var(--font-m);font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:0.1em;writing-mode:vertical-rl}
+</style>
+</head>
+<body>
+<div class="phone-shell" id="app">
+
+  <!-- PWA INSTALL BANNER -->
+  <div class="install-banner" id="installBanner">
+    <span style="font-size:20px">📱</span>
+    <div class="install-banner-text">
+      Install MeshTok
+      <div class="install-banner-sub">Works offline · Share via Bluetooth</div>
+    </div>
+    <button class="install-btn" onclick="installPWA()">INSTALL</button>
+    <div class="install-dismiss" onclick="dismissInstall()">✕</div>
+  </div>
+
+  <!-- MESH BANNER -->
+  <div class="mesh-banner" id="meshBanner" onclick="openBtModal()">
+    <div class="bt-icon" id="btBannerIcon">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l7 5.5-7 5.5V2zM12 13l7 5.5L12 24V13zM5 7.5l7 5.5M5 18.5l7-5.5" stroke="#00C3FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="mesh-banner-text">
+      <div class="mesh-banner-title" id="bannerTitle">⚡ MESH ACTIVE — 7 NEARBY USERS</div>
+      <div class="mesh-banner-sub" id="bannerSub">Tap to share videos via Bluetooth · 3 new nearby videos</div>
+    </div>
+    <div class="mesh-nodes" id="meshNodes">
+      <div class="mesh-node"></div><div class="mesh-node"></div>
+      <div class="mesh-node"></div><div class="mesh-node"></div>
+    </div>
+    <div class="mesh-count" id="meshCount">7</div>
+  </div>
+
+  <!-- NEARBY INDICATOR -->
+  <div class="nearby-indicator" id="nearbyIndicator"></div>
+
+  <!-- TOP NAV -->
+  <div class="top-nav">
+    <div class="nav-tabs">
+      <div class="nav-tab" onclick="switchTab('following')">Following</div>
+      <div class="nav-tab" onclick="switchTab('friends')">Friends<span class="badge">51</span></div>
+      <div class="nav-tab active" id="tab-foryou" onclick="switchTab('foryou')">For You</div>
+      <div class="nav-tab" onclick="switchTab('nearby')" id="tab-nearby" style="color:rgba(0,195,255,0.7)">📡 Nearby</div>
+    </div>
+    <div class="nav-search" onclick="showToast('Search coming soon')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+    </div>
+  </div>
+
+  <!-- FEED AREA -->
+  <div class="feed-area" id="feedArea"
+    ontouchstart="touchStart(event)" ontouchmove="touchMove(event)" ontouchend="touchEnd(event)">
+
+    <!-- VIDEO 0 -->
+    <div class="video-card active" id="card-0">
+      <div class="video-bg video-gradient-0"><div class="video-placeholder">MESH<br>TOK</div></div>
+      <div class="mesh-video-tag"><div class="dot"></div> NEARBY · 12M AWAY</div>
+      <div class="video-progress"><div class="video-progress-bar"></div></div>
+      <div class="double-tap-heart" id="heart-0"><div class="dth-icon">🧡</div></div>
+      <div class="sidebar">
+        <div class="avatar-wrap">
+          <div class="avatar" onclick="openProfile(0)" title="View profile">🎭</div>
+          <div class="follow-btn" onclick="quickFollow(0)">+</div>
+        </div>
+        <div class="action-btn" id="like-0" onclick="toggleLike(0)">
+          <div class="action-icon"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="white" stroke-width="2" fill="none" class="heart-icon"/></svg></div>
+          <div class="action-count" id="likes-0">56.2K</div>
+        </div>
+        <div class="action-btn" onclick="showToast('Comments opening...')">
+          <div class="action-icon"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="white" stroke-width="2" fill="none"/></svg></div>
+          <div class="action-count">1.6K</div>
+        </div>
+        <div class="action-btn" onclick="showToast('Saved to bookmarks!')">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z" stroke="white" stroke-width="2" fill="none"/></svg></div>
+          <div class="action-count">3.5K</div>
+        </div>
+        <div class="action-btn bt-share" onclick="openBtModal()">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2l7 5.5-7 5.5V2zM12 13l7 5.5L12 24V13zM5 7.5l7 5.5M5 18.5l7-5.5" stroke="#00C3FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="action-count" style="color:var(--bt-blue)">Mesh</div>
+        </div>
+        <div class="action-btn" onclick="shareVideo(0)">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+          <div class="action-count">737</div>
+        </div>
+        <div class="music-disc" onclick="showToast('♪ Playing: Afrobeat Mix')"></div>
+      </div>
+      <div class="video-info">
+        <div class="creator-row">
+          <span class="creator-name" onclick="openProfile(0)">@ular_hairs_ug</span>
+          <div class="creator-verified">✓</div>
+          <div class="proximity-badge"><div class="dot"></div> 12m away</div>
+        </div>
+        <div class="video-caption">Street dance vibes in Kampala 🔥 Check this sick move</div>
+        <div class="video-hashtags"><span class="hashtag">#fyp</span><span class="hashtag">#kampala_tiktok</span><span class="hashtag">#dance</span><span class="hashtag">#meshtok</span></div>
+        <div class="music-row"><span style="font-size:14px">🎵</span><div class="music-scroll"><span>Afrobeat Remix 2024 · DJ Kampala · Afrobeat Remix 2024 · DJ Kampala · </span></div></div>
+      </div>
+    </div>
+
+    <!-- VIDEO 1 -->
+    <div class="video-card hidden-bottom" id="card-1">
+      <div class="video-bg video-gradient-1"><div class="video-placeholder">NEAR<br>BY</div></div>
+      <div class="video-progress"><div class="video-progress-bar" style="animation-delay:-3s"></div></div>
+      <div class="double-tap-heart" id="heart-1"><div class="dth-icon">🧡</div></div>
+      <div class="sidebar">
+        <div class="avatar-wrap">
+          <div class="avatar" onclick="openProfile(1)">🌟</div>
+          <div class="follow-btn" onclick="quickFollow(1)">+</div>
+        </div>
+        <div class="action-btn" id="like-1" onclick="toggleLike(1)">
+          <div class="action-icon"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="white" stroke-width="2" fill="none" class="heart-icon"/></svg></div>
+          <div class="action-count" id="likes-1">128.4K</div>
+        </div>
+        <div class="action-btn" onclick="showToast('Comments opening...')">
+          <div class="action-icon"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="white" stroke-width="2" fill="none"/></svg></div>
+          <div class="action-count">8.9K</div>
+        </div>
+        <div class="action-btn" onclick="showToast('Saved!')">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z" stroke="white" stroke-width="2" fill="none"/></svg></div>
+          <div class="action-count">12K</div>
+        </div>
+        <div class="action-btn bt-share" onclick="openBtModal()">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2l7 5.5-7 5.5V2zM12 13l7 5.5L12 24V13zM5 7.5l7 5.5M5 18.5l7-5.5" stroke="#00C3FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="action-count" style="color:var(--bt-blue)">Mesh</div>
+        </div>
+        <div class="action-btn" onclick="shareVideo(1)">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+          <div class="action-count">2.1K</div>
+        </div>
+        <div class="music-disc" onclick="showToast('♪ Afropop Vibes')"></div>
+      </div>
+      <div class="video-info">
+        <div class="creator-row">
+          <span class="creator-name" onclick="openProfile(1)">@mesh_king256</span>
+          <div class="creator-verified">✓</div>
+        </div>
+        <div class="video-caption">Transferred via MeshTok Bluetooth 📡 Spreading offline!</div>
+        <div class="video-hashtags"><span class="hashtag">#meshtok</span><span class="hashtag">#bluetooth</span><span class="hashtag">#offline</span></div>
+        <div class="music-row"><span style="font-size:14px">🎵</span><div class="music-scroll"><span>Offline Vibes · MeshTok Original · Offline Vibes · MeshTok Original · </span></div></div>
+      </div>
+    </div>
+
+    <!-- VIDEO 2 -->
+    <div class="video-card hidden-bottom" id="card-2">
+      <div class="video-bg video-gradient-2"><div class="video-placeholder">LIVE<br>MESH</div></div>
+      <div class="video-progress"><div class="video-progress-bar" style="animation-delay:-6s"></div></div>
+      <div class="double-tap-heart" id="heart-2"><div class="dth-icon">🧡</div></div>
+      <div class="sidebar">
+        <div class="avatar-wrap">
+          <div class="avatar" onclick="openProfile(2)">🔥</div>
+          <div class="follow-btn" onclick="quickFollow(2)">+</div>
+        </div>
+        <div class="action-btn" id="like-2" onclick="toggleLike(2)">
+          <div class="action-icon"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="white" stroke-width="2" fill="none" class="heart-icon"/></svg></div>
+          <div class="action-count" id="likes-2">34.7K</div>
+        </div>
+        <div class="action-btn" onclick="showToast('Comments...')">
+          <div class="action-icon"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="white" stroke-width="2" fill="none"/></svg></div>
+          <div class="action-count">4.2K</div>
+        </div>
+        <div class="action-btn bt-share" onclick="openBtModal()">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2l7 5.5-7 5.5V2zM12 13l7 5.5L12 24V13zM5 7.5l7 5.5M5 18.5l7-5.5" stroke="#00C3FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="action-count" style="color:var(--bt-blue)">Mesh</div>
+        </div>
+        <div class="action-btn" onclick="shareVideo(2)">
+          <div class="action-icon"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+          <div class="action-count">980</div>
+        </div>
+        <div class="music-disc" onclick="showToast('♪ Trending Beat')"></div>
+      </div>
+      <div class="video-info">
+        <div class="creator-row">
+          <span class="creator-name" onclick="openProfile(2)">@nairobi_vibes</span>
+        </div>
+        <div class="video-caption">This is going viral through mesh! No internet needed 🌐❌</div>
+        <div class="video-hashtags"><span class="hashtag">#viral</span><span class="hashtag">#nomesh</span><span class="hashtag">#africa</span></div>
+        <div class="music-row"><span style="font-size:14px">🎵</span><div class="music-scroll"><span>Trending Beat 2024 · Local Artist · Trending Beat 2024 · Local Artist · </span></div></div>
+      </div>
+    </div>
+
+    <div class="swipe-hint"><div class="swipe-arrow">↑</div><div class="swipe-text">SWIPE</div></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showToast('Home Feed')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22" fill="#000" stroke="white" stroke-width="1.5"/></svg>
+      <div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" onclick="showToast('Explore page')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <div class="nav-label">Explore</div>
+    </div>
+    <div class="upload-btn" onclick="showToast('Upload new video')">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <div class="nav-item" onclick="showToast('Inbox')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"/></svg>
+      <div class="nav-label">Inbox</div>
+    </div>
+    <div class="nav-item" onclick="showToast('Profile')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <div class="nav-label">Me</div>
+    </div>
+  </div>
+</div>
+
+<!-- BLUETOOTH MODAL -->
+<div class="modal-overlay" id="btModal">
+  <div class="modal-backdrop" onclick="closeBtModal()"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title"><div class="bt-dot"></div> MESH NETWORK</div>
+      <div class="modal-close" onclick="closeBtModal()">✕</div>
+    </div>
+
+    <!-- BT Permission Prompt -->
+    <div class="bt-prompt-box" id="btPromptBox">
+      <div class="bt-prompt-title">📡 Enable Bluetooth Mesh</div>
+      <div class="bt-prompt-sub">Allow MeshTok to use Bluetooth to discover<br>nearby users and share videos without internet</div>
+      <button class="bt-prompt-btn" onclick="requestBluetooth()">🔵 ENABLE BLUETOOTH &amp; SCAN</button>
+    </div>
+
+    <!-- BT Status -->
+    <div class="bt-status-box scanning" id="btStatusBox" style="display:none">
+      <div class="pulse-dot"></div>
+      <span id="btStatusText">Scanning for nearby MeshTok users...</span>
+    </div>
+
+    <div class="mesh-stats-row">
+      <div class="mesh-stat"><div class="mesh-stat-num" id="statNearby">7</div><div class="mesh-stat-label">Nearby</div></div>
+      <div class="mesh-stat"><div class="mesh-stat-num">3</div><div class="mesh-stat-label">New Videos</div></div>
+      <div class="mesh-stat"><div class="mesh-stat-num">4</div><div class="mesh-stat-label">Hops Away</div></div>
+    </div>
+
+    <div class="transfer-card">
+      <div class="transfer-header">
+        <div class="transfer-label">📡 Receiving from @mesh_king256</div>
+        <div class="transfer-speed">↓ 2.4 MB/s</div>
+      </div>
+      <div class="transfer-bar"><div class="transfer-fill"></div></div>
+      <div class="transfer-info"><span>dance_video_kampala.mp4</span><span>18.2 MB · BLE→WiFi Direct</span></div>
+    </div>
+
+    <div class="nearby-list">
+      <div style="font-family:var(--font-m);font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.15em;padding:0 4px 4px">Nearby Users</div>
+      <div class="nearby-user" onclick="startTransfer(this,'@ular_hairs_ug',0)">
+        <div class="nearby-avatar">🎭<div class="online-dot"></div></div>
+        <div class="nearby-info"><div class="nearby-name">@ular_hairs_ug</div><div class="nearby-dist">📡 12m · Bluetooth · 3 videos available</div></div>
+        <div class="nearby-share-btn">SHARE</div>
+      </div>
+      <div class="nearby-user" onclick="startTransfer(this,'@kampala_dance',-1)">
+        <div class="nearby-avatar">💃<div class="online-dot"></div></div>
+        <div class="nearby-info"><div class="nearby-name">@kampala_dance</div><div class="nearby-dist">📶 28m · Wi-Fi Direct · 1 video available</div></div>
+        <div class="nearby-share-btn">SHARE</div>
+      </div>
+      <div class="nearby-user" onclick="startTransfer(this,'@nairobi_vibes',2)">
+        <div class="nearby-avatar">🔥<div class="online-dot" style="background:var(--orange)"></div></div>
+        <div class="nearby-info"><div class="nearby-name">@nairobi_vibes</div><div class="nearby-dist">🔗 45m · 2-hop relay · 5 videos</div></div>
+        <div class="nearby-share-btn">SHARE</div>
+      </div>
+      <div class="nearby-user" onclick="startTransfer(this,'@mesh_king256',1)">
+        <div class="nearby-avatar">🌟<div class="online-dot"></div></div>
+        <div class="nearby-info"><div class="nearby-name">@mesh_king256</div><div class="nearby-dist">📡 8m · Bluetooth · Sending now...</div></div>
+        <div class="nearby-share-btn" style="border-color:rgba(0,255,136,0.4);color:var(--mesh-green);background:rgba(0,255,136,0.08)">RELAY</div>
+      </div>
+    </div>
+
+    <div class="feature-pills">
+      <div class="pill pill-bt" onclick="showToast('BLE Discovery: Active')">📡 BLE Discovery</div>
+      <div class="pill pill-orange" onclick="showToast('Switching to Wi-Fi Direct...')">⚡ Wi-Fi Direct</div>
+      <div class="pill pill-green" onclick="showToast('Auto-relay: ON')">🔄 Auto Relay</div>
+      <div class="pill pill-bt" onclick="showToast('Offline mode: Ready')">📴 Offline Mode</div>
+      <div class="pill pill-orange" onclick="showToast('Multi-hop: A→B→C→D')">🔗 Multi-Hop</div>
+      <div class="pill pill-green" onclick="showToast('Emergency mesh: Standby')">🚨 Emergency</div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATOR PROFILE MODAL -->
+<div class="profile-modal-overlay" id="profileModal">
+  <div class="modal-backdrop" onclick="closeProfile()"></div>
+  <div class="profile-sheet">
+    <div class="profile-cover" id="profileCover">
+      <div class="profile-cover-bg" id="profileCoverBg"></div>
+      <div class="profile-cover-overlay"></div>
+      <div class="profile-close-btn" onclick="closeProfile()">✕</div>
+    </div>
+    <div class="profile-main">
+      <div class="profile-avatar-row">
+        <div class="profile-big-avatar" id="profileAvatar">🎭</div>
+        <button class="profile-follow-btn" id="profileFollowBtn" onclick="toggleProfileFollow()">Follow</button>
+      </div>
+      <div class="profile-name" id="profileName">Ular Hairs</div>
+      <div class="profile-handle" id="profileHandle">@ular_hairs_ug</div>
+      <div class="profile-mesh-badge" id="profileMeshBadge">
+        <div class="dot"></div> MESH NEARBY · <span id="profileDist">12m away</span>
+      </div>
+      <div class="profile-bio" id="profileBio">Street dancer & content creator from Kampala 🇺🇬 | Sharing culture one video at a time 🔥</div>
+
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-num" id="profileFollowing">128</div><div class="profile-stat-label">Following</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" id="profileFollowers">24.6K</div><div class="profile-stat-label">Followers</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" id="profileLikes">841K</div><div class="profile-stat-label">Likes</div></div>
+      </div>
+
+      <div class="profile-actions-row">
+        <div class="profile-action-btn pab-mesh" onclick="meshShareProfile()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l7 5.5-7 5.5V2zM12 13l7 5.5L12 24V13zM5 7.5l7 5.5M5 18.5l7-5.5" stroke="#00C3FF" stroke-width="2.5" stroke-linecap="round"/></svg>
+          Mesh Share
+        </div>
+        <div class="profile-action-btn pab-share" onclick="shareProfile()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke-linecap="round"/></svg>
+          Share Profile
+        </div>
+      </div>
+
+      <div class="profile-section-title">Recent Videos</div>
+      <div class="profile-videos-grid" id="profileVideosGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const creators = [
+  {
+    name: 'Ular Hairs', handle: '@ular_hairs_ug', emoji: '🎭',
+    gradient: 'profile-cover-gradient-0', dist: '12m away',
+    bio: 'Street dancer & content creator from Kampala 🇺🇬 | Sharing culture one video at a time 🔥',
+    following: '128', followers: '24.6K', likes: '841K',
+    videos: [
+      {bg:'#3d1500',emoji:'🕺',views:'56.2K'},{bg:'#1a0800',emoji:'🎶',views:'23K'},
+      {bg:'#2d0a00',emoji:'🔥',views:'91K'},{bg:'#4d1a00',emoji:'💃',views:'14K'},
+      {bg:'#1a0500',emoji:'🎤',views:'38K'},{bg:'#3a1200',emoji:'🏙️',views:'7.2K'}
+    ]
+  },
+  {
+    name: 'Mesh King', handle: '@mesh_king256', emoji: '🌟',
+    gradient: 'profile-cover-gradient-1', dist: '8m away',
+    bio: 'Bluetooth mesh evangelist 📡 | Spreading content offline across Uganda & East Africa 🌍',
+    following: '340', followers: '89.2K', likes: '2.1M',
+    videos: [
+      {bg:'#002040',emoji:'📡',views:'128K'},{bg:'#001428',emoji:'🌐',views:'44K'},
+      {bg:'#001020',emoji:'⚡',views:'76K'},{bg:'#002030',emoji:'🔵',views:'29K'},
+      {bg:'#001830',emoji:'📱',views:'55K'},{bg:'#000d1a',emoji:'🛰️',views:'18K'}
+    ]
+  },
+  {
+    name: 'Nairobi Vibes', handle: '@nairobi_vibes', emoji: '🔥',
+    gradient: 'profile-cover-gradient-2', dist: '45m via relay',
+    bio: 'Nairobi → Kampala → Everywhere 🌍 | No internet? No problem. MeshTok moves content.',
+    following: '892', followers: '156K', likes: '4.8M',
+    videos: [
+      {bg:'#1a2800',emoji:'🏙️',views:'34.7K'},{bg:'#0a1400',emoji:'🌿',views:'61K'},
+      {bg:'#152000',emoji:'🎵',views:'112K'},{bg:'#1a2800',emoji:'🦁',views:'88K'},
+      {bg:'#0d1a00',emoji:'🌅',views:'23K'},{bg:'#182200',emoji:'🔥',views:'45K'}
+    ]
+  }
+];
+
+// ===== STATE =====
+let currentCard = 0;
+const totalCards = 3;
+let likedCards = {};
+let touchStartY = 0;
+let btModalOpen = false;
+let profileModalOpen = false;
+let btConnected = false;
+let followedCreators = {};
+let deferredPrompt = null;
+
+// ===== PWA INSTALL =====
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => document.getElementById('installBanner').classList.add('show'), 3000);
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; dismissInstall(); });
+  } else {
+    showToast('💡 Use browser menu → "Add to Home Screen"');
+  }
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+function dismissInstall() {
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+// ===== WEB BLUETOOTH =====
+async function requestBluetooth() {
+  const btn = document.querySelector('.bt-prompt-btn');
+  const statusBox = document.getElementById('btStatusBox');
+  const promptBox = document.getElementById('btPromptBox');
+
+  // Check if Web Bluetooth is supported
+  if (!navigator.bluetooth) {
+    // Not supported — show simulated flow
+    showBluetoothSimulated();
+    return;
+  }
+
+  btn.textContent = '🔍 Requesting permission...';
+  btn.disabled = true;
+
+  try {
+    // Request BT device (this triggers the native BT permission dialog on Android/desktop)
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['battery_service', '0000ffe0-0000-1000-8000-00805f9b34fb']
+    });
+
+    // Permission granted
+    btConnected = true;
+    promptBox.style.display = 'none';
+    statusBox.style.display = 'flex';
+    statusBox.className = 'bt-status-box success';
+    document.getElementById('btStatusText').textContent = `✓ Bluetooth active · Scanning mesh... Device: ${device.name || 'Unknown'}`;
+    updateBannerActive();
+    showToast('📡 Bluetooth enabled! Scanning mesh...');
+
+    // Try to connect
+    try {
+      const server = await device.gatt.connect();
+      document.getElementById('btStatusText').textContent = `✓ Connected to ${device.name || 'device'} · Mesh active`;
+    } catch(e) {
+      document.getElementById('btStatusText').textContent = `✓ Bluetooth scanning · ${device.name || 'device'} found`;
+    }
+
+  } catch(err) {
+    if (err.name === 'NotFoundError') {
+      // User cancelled — show as scanning anyway
+      showBluetoothSimulated();
+    } else if (err.name === 'NotSupportedError') {
+      showBluetoothUnsupported();
+    } else {
+      promptBox.style.display = 'none';
+      statusBox.style.display = 'flex';
+      statusBox.className = 'bt-status-box scanning';
+      document.getElementById('btStatusText').textContent = '📡 Scanning nearby mesh network...';
+      btConnected = true;
+      updateBannerActive();
+      showToast('📡 Mesh scanning active');
+    }
+  }
+}
+
+function showBluetoothSimulated() {
+  const statusBox = document.getElementById('btStatusBox');
+  const promptBox = document.getElementById('btPromptBox');
+  promptBox.style.display = 'none';
+  statusBox.style.display = 'flex';
+  statusBox.className = 'bt-status-box scanning';
+  document.getElementById('btStatusText').textContent = '📡 Scanning for nearby MeshTok users...';
+  btConnected = true;
+  updateBannerActive();
+  showToast('📡 Mesh scan started');
+  setTimeout(() => {
+    statusBox.className = 'bt-status-box success';
+    document.getElementById('btStatusText').textContent = '✓ 7 nearby users found via mesh!';
+    showToast('⚡ Found 7 nearby MeshTok users!');
+  }, 2500);
+}
+
+function showBluetoothUnsupported() {
+  const statusBox = document.getElementById('btStatusBox');
+  const promptBox = document.getElementById('btPromptBox');
+  promptBox.style.display = 'none';
+  statusBox.style.display = 'flex';
+  statusBox.className = 'bt-status-box error';
+  document.getElementById('btStatusText').textContent = '⚠ Web Bluetooth not supported on this browser. Use Chrome on Android.';
+}
+
+function updateBannerActive() {
+  document.getElementById('bannerTitle').textContent = '⚡ MESH ACTIVE — 7 NEARBY USERS';
+  document.getElementById('bannerSub').textContent = '📡 Bluetooth scanning · 3 new nearby videos';
+  document.getElementById('bannerTitle').classList.remove('off');
+  document.getElementById('btBannerIcon').classList.remove('off');
+  document.getElementById('meshBanner').classList.remove('bt-off');
+}
+
+// ===== SWIPE =====
+function touchStart(e) { touchStartY = e.touches[0].clientY; }
+function touchMove(e) { e.preventDefault(); }
+function touchEnd(e) {
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > 50) { dy > 0 ? nextVideo() : prevVideo(); }
+}
+function nextVideo() {
+  if (currentCard >= totalCards - 1) return;
+  getCard(currentCard).className = 'video-card hidden-top';
+  currentCard++;
+  getCard(currentCard).className = 'video-card active';
+}
+function prevVideo() {
+  if (currentCard <= 0) return;
+  getCard(currentCard).className = 'video-card hidden-bottom';
+  currentCard--;
+  getCard(currentCard).className = 'video-card active';
+}
+function getCard(i) { return document.getElementById('card-' + i); }
+
+let wheelLock = false;
+document.getElementById('feedArea').addEventListener('wheel', (e) => {
+  if (wheelLock) return;
+  wheelLock = true;
+  e.deltaY > 0 ? nextVideo() : prevVideo();
+  setTimeout(() => wheelLock = false, 600);
+});
+
+let lastTap = 0;
+document.getElementById('feedArea').addEventListener('click', (e) => {
+  if (e.target.closest('.sidebar') || e.target.closest('.mesh-video-tag')) return;
+  const now = Date.now();
+  if (now - lastTap < 300) {
+    if (!likedCards[currentCard]) toggleLike(currentCard);
+    const heart = document.getElementById('heart-' + currentCard);
+    heart.style.opacity = '1';
+    heart.classList.add('show');
+    setTimeout(() => { heart.style.opacity = '0'; heart.classList.remove('show'); }, 700);
+  }
+  lastTap = now;
+});
+
+// ===== LIKE =====
+function toggleLike(i) {
+  const btn = document.getElementById('like-' + i);
+  const countEl = document.getElementById('likes-' + i);
+  const counts = ['56.2K', '128.4K', '34.7K'];
+  const likedCounts = ['56.3K', '128.5K', '34.8K'];
+  if (likedCards[i]) {
+    likedCards[i] = false;
+    btn.classList.remove('liked');
+    countEl.textContent = counts[i];
+    countEl.style.color = '';
+    btn.querySelector('.heart-icon').style.fill = 'none';
+    btn.querySelector('.heart-icon').style.stroke = 'white';
+  } else {
+    likedCards[i] = true;
+    btn.classList.add('liked');
+    countEl.textContent = likedCounts[i];
+    countEl.style.color = 'var(--orange)';
+    btn.querySelector('.heart-icon').style.fill = 'var(--orange)';
+    btn.querySelector('.heart-icon').style.stroke = 'var(--orange)';
+    btn.querySelector('.action-icon').animate(
+      [{transform:'scale(1)'},{transform:'scale(1.4)'},{transform:'scale(1)'}],
+      {duration:300, easing:'ease-out'}
+    );
+  }
+}
+
+// ===== FOLLOW =====
+function quickFollow(i) {
+  const btn = document.querySelectorAll('.follow-btn')[i];
+  if (followedCreators[i]) {
+    followedCreators[i] = false;
+    btn.textContent = '+';
+    btn.style.background = 'var(--orange)';
+    showToast('Unfollowed ' + creators[i].handle);
+  } else {
+    followedCreators[i] = true;
+    btn.textContent = '✓';
+    btn.style.background = 'var(--mesh-green)';
+    showToast('Now following ' + creators[i].handle + ' 🎉');
+  }
+}
+
+function toggleProfileFollow() {
+  const ci = parseInt(document.getElementById('profileModal').dataset.creator || 0);
+  const btn = document.getElementById('profileFollowBtn');
+  if (followedCreators[ci]) {
+    followedCreators[ci] = false;
+    btn.textContent = 'Follow';
+    btn.classList.remove('following');
+    showToast('Unfollowed ' + creators[ci].handle);
+  } else {
+    followedCreators[ci] = true;
+    btn.textContent = 'Following ✓';
+    btn.classList.add('following');
+    showToast('Now following ' + creators[ci].handle + ' 🎉');
+  }
+}
+
+// ===== SHARE =====
+async function shareVideo(i) {
+  const c = creators[i];
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'MeshTok – ' + c.handle,
+        text: 'Check out this video from ' + c.handle + ' on MeshTok! 📡',
+        url: window.location.href
+      });
+    } catch(e) { showToast('Share cancelled'); }
+  } else {
+    showToast('📋 Link copied to clipboard!');
+  }
+}
+
+async function shareProfile() {
+  const ci = parseInt(document.getElementById('profileModal').dataset.creator || 0);
+  const c = creators[ci];
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'MeshTok – ' + c.name,
+        text: c.handle + ' on MeshTok | ' + c.followers + ' followers 📡',
+        url: window.location.href
+      });
+    } catch(e) { showToast('Share cancelled'); }
+  } else {
+    showToast('📋 Profile link copied!');
+  }
+}
+
+function meshShareProfile() {
+  const ci = parseInt(document.getElementById('profileModal').dataset.creator || 0);
+  openBtModal();
+  closeProfile();
+  showToast('📡 Sharing ' + creators[ci].handle + ' via Mesh...');
+}
+
+// ===== CREATOR PROFILE =====
+function openProfile(i) {
+  const c = creators[i];
+  const modal = document.getElementById('profileModal');
+  modal.dataset.creator = i;
+
+  document.getElementById('profileCoverBg').className = 'profile-cover-bg ' + c.gradient;
+  document.getElementById('profileAvatar').textContent = c.emoji;
+  document.getElementById('profileName').textContent = c.name;
+  document.getElementById('profileHandle').textContent = c.handle;
+  document.getElementById('profileDist').textContent = c.dist;
+  document.getElementById('profileBio').textContent = c.bio;
+  document.getElementById('profileFollowing').textContent = c.following;
+  document.getElementById('profileFollowers').textContent = c.followers;
+  document.getElementById('profileLikes').textContent = c.likes;
+
+  const btn = document.getElementById('profileFollowBtn');
+  if (followedCreators[i]) {
+    btn.textContent = 'Following ✓';
+    btn.classList.add('following');
+  } else {
+    btn.textContent = 'Follow';
+    btn.classList.remove('following');
+  }
+
+  const grid = document.getElementById('profileVideosGrid');
+  grid.innerHTML = '';
+  c.videos.forEach((v, vi) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'profile-video-thumb';
+    thumb.innerHTML = `<div class="profile-video-thumb-bg" style="background:${v.bg}">${v.emoji}</div><div class="profile-video-views">▶ ${v.views}</div>`;
+    thumb.onclick = () => { closeProfile(); showToast('▶ Playing video by ' + c.handle); };
+    grid.appendChild(thumb);
+  });
+
+  modal.classList.add('show');
+  profileModalOpen = true;
+}
+
+function closeProfile() {
+  document.getElementById('profileModal').classList.remove('show');
+  profileModalOpen = false;
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const ni = document.getElementById('nearbyIndicator');
+  if (tab === 'foryou') {
+    document.getElementById('tab-foryou').classList.add('active');
+    ni.classList.remove('active');
+    showToast('For You feed');
+  } else if (tab === 'nearby') {
+    document.getElementById('tab-nearby').classList.add('active');
+    ni.classList.add('active');
+    showToast('📡 Nearby Mesh Feed — 7 users');
+    openBtModal();
+  } else if (tab === 'following') {
+    showToast('Following feed');
+  } else if (tab === 'friends') {
+    showToast('Friends feed · 51 new');
+  }
+}
+
+// ===== BT MODAL =====
+function openBtModal() {
+  document.getElementById('btModal').classList.add('show');
+  btModalOpen = true;
+}
+function closeBtModal() {
+  document.getElementById('btModal').classList.remove('show');
+  btModalOpen = false;
+}
+
+function startTransfer(el, username, creatorIdx) {
+  const btn = el.querySelector('.nearby-share-btn');
+  btn.textContent = 'SENDING...';
+  btn.style.cssText += 'background:rgba(255,85,0,0.15);color:var(--orange);border-color:rgba(255,85,0,0.4)';
+  showToast('📡 Sending video to ' + username);
+  setTimeout(() => {
+    btn.textContent = '✓ SENT';
+    btn.style.cssText += 'background:rgba(0,255,136,0.12);color:var(--mesh-green);border-color:rgba(0,255,136,0.35)';
+    showToast('✓ Video sent to ' + username + ' via mesh!');
+  }, 2000);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown', (e) => {
+  if (profileModalOpen) { if (e.key === 'Escape') closeProfile(); return; }
+  if (btModalOpen) { if (e.key === 'Escape') closeBtModal(); return; }
+  if (e.key === 'ArrowUp') nextVideo();
+  if (e.key === 'ArrowDown') prevVideo();
+});
+
+// ===== SERVICE WORKER (offline support) =====
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'meshtok-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+    });
+  `;
+  const swBlob = new Blob([swCode], {type: 'application/javascript'});
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+</script>
+</body>
+</html>
